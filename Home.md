@@ -33,18 +33,18 @@ or
 `<recaptchaV2 is-form="true"></recaptchaV2>`
 
 for v3
-
 `<recaptchaV3Button 
 data-callback="onSubmit" 
-data-action="submit">Gönder</recaptchaV3Button>
-<script>
+data-action="submit">Gönder</recaptchaV3Button>`
+
+`<script>
         function onSubmit(token) {
             var formV3 = document.getElementById("formName");
             formV3.submit();
         }
 </script>`
 
-7. Use [ServiceFilter(typeof(ReCaptchaAttribute))] attributes on post actions to check is valid recaptcha. If there is error it gives ModelState.Error for it
+7. Use `[ServiceFilter(typeof(ReCaptchaAttribute))]` attributes on post actions to check is valid recaptcha. If there is error it gives ModelState.Error for it
 For now I wrote them in Turkish language you can modify it for yourself. 
 
 `[HttpPost]
