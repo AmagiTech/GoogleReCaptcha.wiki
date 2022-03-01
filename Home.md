@@ -13,8 +13,13 @@
  
 ` services.AddSingleton(Configuration.GetSection("GoogleReCaptchaSettings")
     .Get<GoogleReCaptchaSettings>(q => q.BindNonPublicProperties = true));
+
  services.AddScoped<IGoogleReCaptchaGateway, GoogleReCaptchaGateway>();
- services.AddScoped<ReCaptchaAttribute, ReCaptchaAttribute>();`
+
+ services.AddScoped<ReCaptchaAttribute, ReCaptchaAttribute>();
+
+ services.AddScoped<IGoogleReCaptchaManager, GoogleReCaptchaManager>();
+`
 
 4. Add the following lines to the Views/_ViewImports.cshtml file
 
@@ -44,8 +49,7 @@ data-action="submit">Gönder</recaptchaV3Button>`
         }
 </script>`
 
-7. Use `[ServiceFilter(typeof(ReCaptchaAttribute))]` attributes on post actions to check is valid recaptcha. If there is error it gives ModelState.Error for it
-For now I wrote them in Turkish language you can modify it for yourself. 
+7.1 Use `[ServiceFilter(typeof(ReCaptchaAttribute))]` attributes on post actions to check is valid recaptcha. If there is error it gives ModelState.Error for it
 
 `[HttpPost]
 [ServiceFilter(typeof(ReCaptchaAttribute))]
@@ -58,4 +62,25 @@ public IActionResult Index(SampleModel model)
             }    
             return View(model);
         }`
+7.2 Use IGoogleReCaptchaManager
+IGoogleReCaptchaManager inject in constructor controller
+
+private readonly IGoogleReCaptchaManager _reCaptchaManager;
+public HomeController(IGoogleReCaptchaManager reCaptchaManager){
+  _reCaptchaManager = reCaptchaManager;
+}
+
+and check in Action
+[HttpPost]
+public IActionResult WithoutAttribute(SampleModel model)
+{
+var isValid = _reCaptchaManager.IsValid(HttpContext);
+ if (!isValid)
+ ModelState.AddModelError("Error", "Captcha validation failed!");
+ if (ModelState.IsValid)
+{
+return RedirectToAction("Success");
+}
+return View("Index", model);
+}
 
